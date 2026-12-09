@@ -167,7 +167,6 @@ jobs:
           path: release-assets
       - name: Require Walnut manifest signing configuration
         env:
-        env:
           MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
           MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
         run: |
