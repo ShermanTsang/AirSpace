@@ -44,7 +44,20 @@ The in-app update check compares integer version codes, not version strings. Air
 major * 1_000_000 + minor * 1_000 + patch
 ```
 
-For example, `v1.2.3` is `1002003`. Minor and patch are capped at 999. If releases are registered with the walnut portal, the signed `manifest.json` must use the same `version_code`; otherwise the portal cannot tell that the running build is older than a published release. Release registration is a separate platform-side step from publishing the GitHub Release.
+For example, `v1.2.3` is `1002003`. Minor and patch are capped at 999. The Walnut manifest uses the same formula and requires a positive version code, so `0.0.0` is reserved for local builds when manifest publishing is enabled. Stable tags use the `stable` channel, and prerelease tags use `beta`. AirSpace checks the `stable` channel.
+
+### Walnut release configuration
+
+1. In the portal admin, verify that `air-space` has an enabled GitHub release source matching this repository's owner, name, and numeric repository ID.
+2. Generate an Ed25519 key pair using the Walnut `tools/release_manifest_signer -generate-key` tool in a trusted environment. Register the public key in the production `release/trusted-keys` keyset under a unique key ID.
+3. Store the base64 seed as the GitHub Actions secret `RELEASE_MANIFEST_SIGNING_KEY`. Set the repository Actions variable `RELEASE_MANIFEST_KEY_ID` to the corresponding key ID to enable manifest publishing.
+4. After publishing a tag and allowing the portal to sync, query `GET /portal/versions/check` with `X-App-Code: air-space`, `platform=macos`, and an older `version_code`. Confirm that the response returns the new version and its Universal ZIP.
+
+With the signing key ID and secret configured, the publish job signs the finalized ZIP metadata and uploads `manifest.json` and `manifest.json.sig` with the ZIP and checksum. A signing failure prevents publication. The workflow refuses to publish unless both settings exist.
+
+### Optional GitHub download acceleration
+
+Set the GitHub Actions repository variable `AIRSPACE_GH_PROXY_BASE_URL` to a trusted HTTPS gh-proxy base URL that accepts `<base>/https://github.com/...`. The build embeds it before code signing. The app uses it only for official AirSpace GitHub Release ZIPs. The update dialog keeps a separate **Download Directly from GitHub** button. If the variable is unset, downloads use the URLs supplied by Walnut without client-side rewriting. Validate the real ZIP and its published SHA-256 through both URLs before enabling a proxy for production.
 
 ## Prerequisites
 

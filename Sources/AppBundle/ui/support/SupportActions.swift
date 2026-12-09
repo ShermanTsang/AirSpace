@@ -73,14 +73,24 @@ public enum SupportActions {
         }
         alert.informativeText = lines.joined(separator: "\n")
 
-        let downloadURL = response.downloadURL
+        let proxyBase = Bundle.main.url(forResource: "gh-proxy-base-url", withExtension: "txt")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        let downloadURL = response.acceleratedDownloadURL(proxyBase: proxyBase)
+        let directURL = response.directGitHubURL
+        let githubURL = directURL == downloadURL ? nil : directURL
         alert.addButton(withTitle: downloadURL == nil ? L("OK") : L("Download"))
         if downloadURL != nil {
             alert.addButton(withTitle: L("Later"))
         }
+        if githubURL != nil {
+            alert.addButton(withTitle: L("Download Directly from GitHub"))
+        }
 
-        guard alert.runModal() == .alertFirstButtonReturn, let downloadURL else { return }
-        NSWorkspace.shared.open(downloadURL)
+        switch alert.runModal() {
+            case .alertFirstButtonReturn: open(downloadURL)
+            case .alertThirdButtonReturn: open(githubURL)
+            default: break
+        }
     }
 
     private static func presentUpToDate() {

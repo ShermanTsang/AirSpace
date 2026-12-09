@@ -22,6 +22,24 @@ jobs:
       SWIFTPM_WARNINGS_AS_ERRORS: 1
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Require signing and notarization configuration
+        if: github.event_name == 'push'
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RELEASE_MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
+          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          for name in MACOS_CERTIFICATE MACOS_CERTIFICATE_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID RELEASE_MANIFEST_KEY_ID RELEASE_MANIFEST_SIGNING_KEY; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name must be configured before publishing a notarized Walnut release"
+              exit 1
+            fi
+          done
       - uses: ruby/setup-ruby@v1.343.0
         with:
           ruby-version: '3.3'
@@ -44,6 +62,8 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: ./.github/gh-actions-runner-xcode-select.sh
       - run: brew install bash fish
+      - name: Ensure Rust toolchain for complgen
+        run: command -v cargo >/dev/null || brew install rust
       - run: HOMEBREW_DISABLE_LOAD_FORMULA=1 brew update
       - run: brew install swiftly
       - run: swiftly init --skip-install --assume-yes --verbose && swiftly install
@@ -90,6 +110,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          AIRSPACE_GH_PROXY_BASE_URL: ${{ vars.AIRSPACE_GH_PROXY_BASE_URL }}
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == push ]]; then
@@ -136,20 +157,46 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4.3.0
         with:
           pattern: AirSpace-*-universal
           merge-multiple: true
+          path: release-assets
+      - name: Require Walnut manifest signing configuration
+        env:
+        env:
+          MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
+          MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MANIFEST_KEY_ID" || -z "$MANIFEST_SIGNING_KEY" ]]; then
+            echo "::error::RELEASE_MANIFEST_KEY_ID and RELEASE_MANIFEST_SIGNING_KEY must be configured before publishing a Walnut release"
+            exit 1
+          fi
+      - name: Sign Walnut release manifest
+        working-directory: release-assets
+        env:
+          TAG: ${{ github.ref_name }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+          RELEASE_MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
+          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
+        run: python3 -I ../script/sign-release-manifest.py
       - name: Create release
+        working-directory: release-assets
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
+          MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
         run: |
           set -euo pipefail
           args=(--verify-tag --draft --title "$TAG" --generate-notes)
           if [[ "$TAG" == *-* ]]; then args+=(--prerelease); fi
+          assets=("AirSpace-${TAG}.zip" "AirSpace-${TAG}.zip.sha256" manifest.json manifest.json.sig)
           # An existing release is never overwritten. A failed upload leaves a draft
           # for an administrator to inspect before retrying.
-          gh release create "$TAG" AirSpace-*.zip AirSpace-*.zip.sha256 "${args[@]}"
+          gh release create "$TAG" "${assets[@]}" "${args[@]}"
           gh release edit "$TAG" --draft=false

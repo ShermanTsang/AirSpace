@@ -47,12 +47,13 @@ public struct WalnutClient: Sendable {
     public func checkForUpdate(versionCode: Int64, locale: String) async throws -> ReleaseCheckResponse {
         var query = [
             URLQueryItem(name: "platform", value: Self.platform),
+            URLQueryItem(name: "release_channel", value: "stable"),
             URLQueryItem(name: "locale", value: locale),
         ]
         if versionCode > 0 {
             query.append(URLQueryItem(name: "version_code", value: String(versionCode)))
         }
-        return try await get("/portal/releases/check", query: query, locale: locale)
+        return try await get("/portal/versions/check", query: query, locale: locale)
     }
 
     public func docs(locale: String, page: Int = 1, pageSize: Int = 100) async throws -> DocsResponse {
@@ -238,16 +239,34 @@ extension WalnutClient {
 
         public var isAvailable: Bool { available ?? false }
 
-        public var downloadURL: URL? {
-            let usable = (artifacts ?? []).filter { $0.githubUrl?.nilIfBlank != nil }
-            let preferred = usable.first { $0.isMacOS && $0.archMatchesHost }
+        var downloadURL: URL? { preferredArtifact?.downloadURL }
+
+        func acceleratedDownloadURL(proxyBase: String?) -> URL? {
+            if let mirrorURL = preferredArtifact?.mirrorURL { return mirrorURL }
+            guard let githubURL = preferredArtifact?.directGitHubURL,
+                  let path = URLComponents(url: githubURL, resolvingAgainstBaseURL: false)?.percentEncodedPath,
+                  path.range(of: #"^/shermantsang/airspace/releases/download/v[0-9][A-Za-z0-9.-]*/AirSpace-v[0-9][A-Za-z0-9.-]*\.zip$"#,
+                             options: [.regularExpression, .caseInsensitive]) != nil,
+                  githubURL.port == nil, githubURL.query == nil, githubURL.fragment == nil,
+                  let proxyBase = proxyBase?.nilIfBlank,
+                  let base = URLComponents(string: proxyBase), base.scheme == "https",
+                  base.host?.isEmpty == false, base.host?.lowercased() != "github.com",
+                  base.user == nil, base.password == nil, base.query == nil, base.fragment == nil,
+                  let url = URL(string: proxyBase.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/" + githubURL.absoluteString)
+            else { return downloadURL }
+            return url
+        }
+
+        var directGitHubURL: URL? { preferredArtifact?.directGitHubURL }
+
+        private var preferredArtifact: ReleaseArtifact? {
+            let usable = (artifacts ?? []).filter { $0.downloadURL != nil }
+            return usable.first { $0.isMacOS && $0.archMatchesHost }
                 ?? usable.first { $0.isMacOS && $0.isUniversal }
                 ?? usable.first { $0.isMacOS && $0.hasUnspecifiedArch }
                 ?? usable.first { $0.hasUnspecifiedPlatform && $0.archMatchesHost }
                 ?? usable.first { $0.hasUnspecifiedPlatform && $0.isUniversal }
-                ?? usable.first { $0.isUniversal }
-                ?? usable.first
-            return preferred?.githubUrl?.nilIfBlank.flatMap { URL(string: $0) }
+                ?? usable.first { $0.hasUnspecifiedPlatform && $0.hasUnspecifiedArch }
         }
     }
 
@@ -258,6 +277,38 @@ extension WalnutClient {
         // periphery:ignore - response schema field kept for API compatibility
         public let filename: String?
         public let githubUrl: String?
+        let sources: [DownloadSource]?
+
+        struct DownloadSource: Decodable, Sendable {
+            let provider: String?
+            let url: String
+            let priority: Int
+        }
+
+        var downloadURL: URL? {
+            let candidates = (sources ?? []).sorted { $0.priority < $1.priority }.map(\.url)
+                + [githubUrl].compactMap { $0 }
+            return candidates.lazy.compactMap(Self.httpsURL).first
+        }
+
+        var directGitHubURL: URL? {
+            let candidates = [githubUrl].compactMap { $0 }
+                + (sources ?? []).filter { $0.provider == "github" }.map(\.url)
+            return candidates.lazy.compactMap(Self.httpsURL).first { $0.host?.lowercased() == "github.com" }
+        }
+
+        var mirrorURL: URL? {
+            (sources ?? []).filter { $0.provider != "github" }
+                .sorted { $0.priority < $1.priority }
+                .lazy.compactMap { Self.httpsURL($0.url) }.first
+        }
+
+        private static func httpsURL(_ raw: String) -> URL? {
+            guard let value = raw.nilIfBlank, let url = URL(string: value),
+                  url.scheme?.lowercased() == "https", url.host?.isEmpty == false,
+                  url.user == nil, url.password == nil else { return nil }
+            return url
+        }
 
         private static let macPlatformAliases: Set<String> = ["macos", "mac", "osx", "darwin"]
         private static let universalArchAliases: Set<String> = ["universal", "universal2", "any"]

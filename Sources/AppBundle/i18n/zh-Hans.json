@@ -203,6 +203,7 @@
   "A required update is available": "需要更新后才能继续使用",
   "Version %@ is available.": "发现新版本 %@。",
   "Download": "下载",
+  "Download Directly from GitHub": "从 GitHub 直接下载",
   "Later": "稍后",
   "OK": "好",
   "Unable to check for updates": "无法检查更新",

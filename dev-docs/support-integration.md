@@ -12,7 +12,7 @@ AirSpace uses the iChaseU walnut portal for in-app help, announcements, agreemen
 | Announcements | `GET /portal/activities`, `GET /portal/activity/:slug` |
 | Agreements | `GET /portal/agreements`, `GET /portal/agreement/:slug` |
 | Contact channels | `GET /portal/contacts` |
-| Update check | `GET /portal/releases/check` |
+| Update check | `GET /portal/versions/check` |
 
 Every request sends:
 
@@ -26,7 +26,7 @@ The gateway serialises portal responses in snake_case. `WalnutClient` uses `JSON
 
 ## Update check
 
-The client sends its current integer version code. The update endpoint returns `available: false` until a release has been registered with the portal. Release registration is separate from publishing the GitHub Release and requires a signed manifest; see [release.md](./release.md#portal-version-code).
+The client sends its current integer version code and checks the stable channel. When an update is available, it opens the preferred HTTPS download for the current Mac architecture. GitHub releases appear in the portal after the release source is configured and the signed manifest has been verified. See [release.md](./release.md#walnut-release-configuration).
 
 ## UI
 
@@ -48,4 +48,4 @@ The portal admin has an `app.air-space` permission node under `app-scope`. Assig
 ## Current decisions
 
 - **Agreements:** keep the platform default for now. The Agreements tab shows the unbound iChaseU templates until AirSpace-specific templates are published and bound.
-- **Release source:** not registered yet. Update checks therefore return `available: false`; register `app_release_source` and publish signed manifests when the release pipeline is ready.
+- **Release source:** `ShermanTsang/AirSpace` is registered and enabled in the production portal. A published, signed stable release is still required before update checks can return an available version.

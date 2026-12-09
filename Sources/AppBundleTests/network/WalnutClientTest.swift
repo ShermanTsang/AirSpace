@@ -60,6 +60,78 @@ struct WalnutClientTest {
         #expect(response.downloadURL?.lastPathComponent == "AirSpace-universal.zip")
     }
 
+    @Test func prefersHighestPriorityHTTPSDownloadSource() throws {
+        let json = """
+            {"available":true,"artifacts":[{"platform":"macos","arch":"","github_url":"","sources":[
+                {"provider":"store","url":"https://example.com/store","priority":20},
+                {"provider":"direct","url":"https://example.com/AirSpace.zip","priority":10},
+                {"provider":"direct","url":"file:///tmp/AirSpace.zip","priority":1}
+            ]}]}
+            """
+        let response = try WalnutClient.makeDecoder()
+            .decode(WalnutClient.ReleaseCheckResponse.self, from: Data(json.utf8))
+
+        #expect(response.downloadURL?.lastPathComponent == "AirSpace.zip")
+    }
+
+    @Test func offersGitHubDirectDownloadWhenProxyIsPreferred() throws {
+        let json = """
+            {"available":true,"artifacts":[{"platform":"macos","arch":"universal","sources":[
+                {"provider":"github","url":"https://github.com/owner/repo/releases/download/v1.2.3/AirSpace.zip","priority":100},
+                {"provider":"gh-proxy","url":"https://proxy.example/https://github.com/owner/repo/releases/download/v1.2.3/AirSpace.zip","priority":50}
+            ]}]}
+            """
+        let response = try WalnutClient.makeDecoder()
+            .decode(WalnutClient.ReleaseCheckResponse.self, from: Data(json.utf8))
+
+        #expect(response.acceleratedDownloadURL(proxyBase: nil)?.host == "proxy.example")
+        #expect(response.directGitHubURL?.host == "github.com")
+    }
+
+    @Test func walnutMirrorTakesPriorityOverConfiguredGitHubProxy() throws {
+        let json = """
+            {"available":true,"artifacts":[{"platform":"macos","arch":"universal","sources":[
+                {"provider":"r2","url":"https://cdn.example/AirSpace.zip","priority":10},
+                {"provider":"github","url":"https://github.com/ShermanTsang/AirSpace/releases/download/v1.2.3/AirSpace-v1.2.3.zip","priority":100}
+            ]}]}
+            """
+        let response = try WalnutClient.makeDecoder()
+            .decode(WalnutClient.ReleaseCheckResponse.self, from: Data(json.utf8))
+
+        #expect(response.acceleratedDownloadURL(proxyBase: "https://proxy.example")?.host == "cdn.example")
+        #expect(response.directGitHubURL?.host == "github.com")
+    }
+
+    @Test func configuredProxyOnlyWrapsOfficialAirSpaceReleaseDownloads() throws {
+        let json = """
+            {"available":true,"artifacts":[{"platform":"macos","arch":"universal",
+             "github_url":"https://github.com/ShermanTsang/AirSpace/releases/download/v1.2.3/AirSpace-v1.2.3.zip"}]}
+            """
+        let decoder = WalnutClient.makeDecoder()
+        let response = try decoder.decode(WalnutClient.ReleaseCheckResponse.self, from: Data(json.utf8))
+        let proxyBase = "https://proxy.example/"
+        #expect(response.acceleratedDownloadURL(proxyBase: proxyBase)?.absoluteString
+            == "https://proxy.example/https://github.com/ShermanTsang/AirSpace/releases/download/v1.2.3/AirSpace-v1.2.3.zip")
+        #expect(response.acceleratedDownloadURL(proxyBase: "http://proxy.example") == response.directGitHubURL)
+
+        let otherRepo = json.replacingOccurrences(of: "/AirSpace/releases/", with: "/Other/releases/")
+        let unrelated = try decoder.decode(WalnutClient.ReleaseCheckResponse.self, from: Data(otherRepo.utf8))
+        #expect(unrelated.acceleratedDownloadURL(proxyBase: proxyBase) == unrelated.directGitHubURL)
+    }
+
+    @Test func ignoresIncompatibleArtifacts() throws {
+        let json = """
+            {"available":true,"artifacts":[
+                {"platform":"windows","arch":"universal","github_url":"https://example.com/windows.zip"},
+                {"platform":"macos","arch":"sparc","github_url":"https://example.com/sparc.zip"}
+            ]}
+            """
+        let response = try WalnutClient.makeDecoder()
+            .decode(WalnutClient.ReleaseCheckResponse.self, from: Data(json.utf8))
+
+        #expect(response.downloadURL == nil)
+    }
+
     @Test func decodesContactChannelFromGateway() throws {
         let json = """
             {"list":[{"id":"1","code":"github-issues","scene":"customer_service","scene_name":"Customer Support",\

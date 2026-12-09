@@ -71,6 +71,11 @@ cd -
 
 cp -r "xcode/.xcode-build/Build/Products/$xcode_configuration/AirSpace.app" .release
 
+if [[ -n "${AIRSPACE_GH_PROXY_BASE_URL:-}" ]]; then
+    /bin/mkdir -p .release/AirSpace.app/Contents/Resources
+    printf '%s\n' "$AIRSPACE_GH_PROXY_BASE_URL" > .release/AirSpace.app/Contents/Resources/gh-proxy-base-url.txt
+fi
+
 if [[ "$codesign_identity" != "-" ]]; then
     # Xcode signs embedded code, but notarization requires hardened runtime and a secure
     # timestamp on every Mach-O file. Re-sign embedded dylibs first, then the app seal.
@@ -79,4 +84,7 @@ if [[ "$codesign_identity" != "-" ]]; then
     done < <(find .release/AirSpace.app/Contents/Frameworks -type f -name '*.dylib' -print0)
     codesign --force --options runtime --timestamp --sign "$codesign_identity" \
         --entitlements resources/AirSpace.entitlements .release/AirSpace.app
+elif [[ -n "${AIRSPACE_GH_PROXY_BASE_URL:-}" ]]; then
+    # Adding the proxy setting changes a sealed resource in ad-hoc builds too.
+    codesign --force --sign - --entitlements resources/AirSpace.entitlements .release/AirSpace.app
 fi
