@@ -10,6 +10,30 @@
     "design": "air-space",
     "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }]
   },
+  "download": {
+    "zh-CN": {
+      "installCommands": [
+        {
+          "key": "homebrew",
+          "label": "Homebrew",
+          "command": "brew trust shermantsang/tap\nbrew install --cask shermantsang/tap/airspace",
+          "description": "通过 Homebrew 安装，之后可用 brew upgrade --cask airspace 更新。",
+          "url": "https://github.com/ShermanTsang/homebrew-tap"
+        }
+      ]
+    },
+    "en": {
+      "installCommands": [
+        {
+          "key": "homebrew",
+          "label": "Homebrew",
+          "command": "brew trust shermantsang/tap\nbrew install --cask shermantsang/tap/airspace",
+          "description": "Install with Homebrew, then update with brew upgrade --cask airspace.",
+          "url": "https://github.com/ShermanTsang/homebrew-tap"
+        }
+      ]
+    }
+  },
   "locales": {
     "zh-CN": {
       "name": "air-space",

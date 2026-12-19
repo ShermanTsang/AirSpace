@@ -2,11 +2,13 @@
 
 This document describes how AirSpace release artifacts are built, signed, notarized, and published.
 
-AirSpace publishes a **single Universal artifact** that runs on both Apple Silicon and Intel Macs. The CLI is always built with `--arch arm64 --arch x86_64`, and the Xcode Release build uses `ARCHS_STANDARD`, so both the app and the CLI contain `arm64` and `x86_64` slices.
+AirSpace publishes **Universal artifacts** that run on both Apple Silicon and Intel Macs. The CLI is always built with `--arch arm64 --arch x86_64`, and the Xcode Release build uses `ARCHS_STANDARD`, so both the app and the CLI contain `arm64` and `x86_64` slices.
 
 ## Artifact layout
 
-A release produces `AirSpace-v<version>.zip` with this layout:
+A release produces two artifacts:
+
+- `AirSpace-v<version>.zip` with this layout:
 
 ```text
 AirSpace-v<version>/
@@ -17,7 +19,9 @@ AirSpace-v<version>/
 └── shell-completion/
 ```
 
-The GitHub Release also contains `AirSpace-v<version>.zip.sha256`.
+- `AirSpace-v<version>.dmg` — a compressed disk image containing `AirSpace.app` and an `Applications` symlink for drag-to-Applications installation.
+
+The GitHub Release also contains `AirSpace-v<version>.zip.sha256` and `AirSpace-v<version>.dmg.sha256`.
 
 The workflow is defined in [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 
@@ -101,6 +105,7 @@ Tag builds require these repository secrets (**Settings → Secrets and variable
 | `APPLE_ID` | Apple ID of the developer account |
 | `APPLE_APP_SPECIFIC_PASSWORD` | App-specific password created at <https://appleid.apple.com> |
 | `APPLE_TEAM_ID` | Team ID of the developer account |
+| `HOMEBREW_TAP_DEPLOY_KEY` | SSH private key whose public key is a write-enabled deploy key on `ShermanTsang/homebrew-tap` (required for stable tag releases) |
 
 Export and upload the certificate:
 
@@ -117,6 +122,15 @@ rm DeveloperID.p12 DeveloperID.p12.b64
 ```
 
 `gh secret set` without a value prompts for it, so the password does not end up in shell history.
+
+Configure the Homebrew tap deploy key:
+
+```sh
+ssh-keygen -t ed25519 -N '' -C 'airspace-release' -f airspace-tap-deploy-key
+gh repo deploy-key add airspace-tap-deploy-key.pub -R ShermanTsang/homebrew-tap --allow-write --title 'AirSpace release workflow'
+gh secret set HOMEBREW_TAP_DEPLOY_KEY -R ShermanTsang/AirSpace < airspace-tap-deploy-key
+rm airspace-tap-deploy-key airspace-tap-deploy-key.pub
+```
 
 The workflow imports the certificate into a temporary keychain and deletes the keychain in an `if: always()` cleanup step. Tag builds fail early when a secret is missing; they never silently publish an unsigned build.
 
@@ -206,9 +220,12 @@ Build job (`macos-26`, arm64):
    - Runs `script/validate-release-binaries.sh` (exact layout, Universal slices, embedded git hash, rpaths, dylibs, deployment target, code signature).
    - Packs the app, CLI, man pages, completion, and licenses into a ZIP.
    - Submits the ZIP to Apple's notary service, waits for `Accepted`, staples the ticket to `AirSpace.app`, validates it with `stapler`, and checks it with `spctl`.
-   - Recreates the ZIP with `ditto` so the stapled ticket is included, then generates the Homebrew casks.
-6. Writes `AirSpace-v<version>.zip.sha256`.
-7. Uploads the ZIP and checksum as the `AirSpace-v<version>-universal` artifact.
+   - Recreates the ZIP with `ditto` so the stapled ticket is included.
+   - Builds `AirSpace-v<version>.dmg` from the stapled `AirSpace.app` and an `Applications` symlink, signs the DMG with the Developer ID identity, submits it to Apple's notary service, staples the DMG ticket, and verifies it with `stapler` and `spctl`.
+   - Generates the Homebrew casks.
+6. Writes `AirSpace-v<version>.zip.sha256` and `AirSpace-v<version>.dmg.sha256`.
+7. Uploads the ZIP, DMG, and both checksums as the `AirSpace-v<version>-universal` artifact.
+8. For tag pushes, generates the publishable `airspace.rb` cask pointing at the GitHub Release ZIP and uploads it as the `homebrew-cask` artifact.
 
 Publish job (`ubuntu-latest`, tag pushes only):
 
@@ -216,8 +233,15 @@ Publish job (`ubuntu-latest`, tag pushes only):
 2. Signs the Walnut release manifest with the ZIP metadata.
 3. Generates the release notes from the commits since the previous tag.
 4. Creates a **draft** GitHub Release with those notes.
-5. Uploads the ZIP, checksum, manifest and signature.
+5. Uploads the ZIP, DMG, both checksums, manifest and signature.
 6. Un-drafts the release.
+
+Homebrew tap job (`ubuntu-latest`, stable tag pushes only):
+
+1. Downloads the `homebrew-cask` artifact.
+2. Clones `ShermanTsang/homebrew-tap` with the `HOMEBREW_TAP_DEPLOY_KEY` deploy key, updates `Casks/airspace.rb`, and pushes the change.
+
+Prerelease tags (`v1.2.3-rc.1`) publish the GitHub Release but do not update the `airspace` cask.
 
 An existing release is never overwritten. The draft-then-publish order means a failed upload leaves a draft that can be inspected instead of a half-published release.
 
@@ -226,8 +250,10 @@ An existing release is never overwritten. The draft-then-publish order means a f
 - Xcode signs with `CODE_SIGN_STYLE=Manual`, `ENABLE_HARDENED_RUNTIME=YES`, `OTHER_CODE_SIGN_FLAGS=--timestamp`, and the identity's Team ID.
 - `script/build-release-app.sh` re-signs every `Contents/Frameworks/*.dylib` and then the app bundle with `codesign --options runtime --timestamp`, passing `resources/AirSpace.entitlements` explicitly so the app does not lose its entitlements.
 - `script/build-release-cli.sh` signs the CLI with `codesign --options runtime --timestamp`.
-- `script/notarize-release.sh` refuses to submit unless both the app and the staged CLI have a `Developer ID Application` authority and the hardened runtime flag.
-- The notarization ticket is stored as a regular file at `AirSpace.app/Contents/CodeResources` (not `Contents/_CodeSignature/CodeResources`). Packaging after stapling with `ditto -c -k --keepParent` preserves it.
+- `script/notarize-release.sh` refuses to submit unless both the app and the staged CLI have a `Developer ID Application` authority and the hardened runtime flag. For a DMG it requires a `Developer ID Application` authority (disk images are not executables and don't carry the hardened runtime flag).
+- `script/build-dmg.sh` creates the UDZO disk image from a staging directory containing `AirSpace.app` and an `Applications` symlink, verifies the image, and signs it with the Developer ID Application certificate and a secure timestamp.
+- `script/notarize-release.sh --dmg` submits the DMG to the notary service, staples the ticket to the DMG, validates it with `stapler`, and checks it with `spctl --assess --type open --context context:primary-signature`.
+- The notarization ticket for the app is stored as a regular file at `AirSpace.app/Contents/CodeResources` (not `Contents/_CodeSignature/CodeResources`). Packaging after stapling with `ditto -c -k --keepParent` preserves it, and the DMG is built from the stapled app.
 - The CLI is included in the notarized ZIP but cannot be stapled itself; Gatekeeper validates it online on first use.
 
 ### Verify the published release
@@ -237,6 +263,10 @@ gh release view v1.2.3
 gh release download v1.2.3 -D /tmp/airspace-release
 cd /tmp/airspace-release
 shasum -a 256 -c AirSpace-v1.2.3.zip.sha256
+shasum -a 256 -c AirSpace-v1.2.3.dmg.sha256
+hdiutil verify AirSpace-v1.2.3.dmg
+xcrun stapler validate AirSpace-v1.2.3.dmg
+spctl --assess --type open --context context:primary-signature --verbose=4 AirSpace-v1.2.3.dmg
 unzip AirSpace-v1.2.3.zip
 xcrun stapler validate AirSpace-v1.2.3/AirSpace.app
 spctl --assess --type execute --verbose=4 AirSpace-v1.2.3/AirSpace.app
@@ -245,8 +275,9 @@ codesign -dv --verbose=4 AirSpace-v1.2.3/AirSpace.app
 
 Expected output includes:
 
-- `stapler validate` exits 0.
-- `spctl` reports `source=Notarized Developer ID`.
+- Both checksum files verify and `hdiutil verify` reports a valid checksum.
+- `stapler validate` exits 0 for both the DMG and the app.
+- `spctl` reports `source=Notarized Developer ID` for the app and accepts the DMG.
 - `codesign` reports `Authority=Developer ID Application: ...`, a team identifier, and `flags=...runtime)`.
 
 ## Local signed and notarized build
@@ -287,6 +318,7 @@ The result is in `.release/`:
 ```text
 .release/AirSpace-v1.2.3/
 .release/AirSpace-v1.2.3.zip
+.release/AirSpace-v1.2.3.dmg
 .release/airspace.rb
 .release/airspace-dev.rb
 ```
@@ -355,7 +387,7 @@ If the artifact has expired, rerun the whole workflow or move the tag as describ
 - A full local `build-release.sh` run requires Asciidoctor, fish, and complgen; when they are missing, CI performs the first full docs/completion build.
 - The app icon currently in `main` replaced the upstream icon (commit `30bc81f9`; the per-size variants were added later) and the old CC BY 4.0 wallpaper attribution was removed. Confirm the current icon is original or properly licensed; restore the attribution if it still derives from the wallpaper.
 - If upstream documentation text (not just links) is copied into this project, add the upstream CC BY 4.0 attribution.
-- The generated Homebrew casks point at the local ZIP and are not uploaded by the workflow. Publishing them to a tap is out of scope.
+- The Homebrew tap (`ShermanTsang/homebrew-tap`) is updated only for stable tags; prerelease tags are not published to the tap. The generated `airspace-dev` cask remains a local build artifact.
 - Authentication currently uses an Apple ID and an app-specific password. An App Store Connect API key is an alternative if the account requires it.
 - The current design publishes one Universal artifact. Separate per-architecture artifacts would require an `ARCHS` matrix and changes to the validation script; the Universal artifact already covers both architectures.
 
@@ -366,6 +398,7 @@ If the artifact has expired, rerun the whole workflow or move the tag as describ
 - [`script/build-release-app.sh`](../script/build-release-app.sh)
 - [`script/build-release-cli.sh`](../script/build-release-cli.sh)
 - [`script/notarize-release.sh`](../script/notarize-release.sh)
+- [`script/build-dmg.sh`](../script/build-dmg.sh)
 - [`script/validate-release-binaries.sh`](../script/validate-release-binaries.sh)
 - [`script/build-brew-cask.sh`](../script/build-brew-cask.sh)
 - [`.github/gh-actions-runner-xcode-select.sh`](../.github/gh-actions-runner-xcode-select.sh)

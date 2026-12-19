@@ -14,53 +14,27 @@ You can skip parts that are obvious.
 == Installation
 
 [#homebrew-installation]
-=== Homebrew installation (upstream AeroSpace)
-
-AirSpace is distributed as the release zip described in <<manual-installation>>; this fork doesn't publish its own Homebrew tap yet.
-The commands on this page install *upstream AeroSpace*, not AirSpace.
+=== Homebrew installation
 
 https://brew.sh/[Homebrew] is a package manager for macOS
 
 [source,bash]
 ----
-brew install --cask nikitabobko/tap/aerospace
+brew trust shermantsang/tap
+brew install --cask shermantsang/tap/airspace
 ----
 
 *(Optional)* You might need to configure your shell to enable completion provided by homebrew packages: https://docs.brew.sh/Shell-Completion
-The upstream AeroSpace package provides bash, fish and zsh completions.
+The AirSpace package provides bash, fish and zsh completions.
 
-You can also install specific previous https://github.com/nikitabobko/homebrew-tap/tree/main/Casks[pinned upstream AeroSpace Casks versions]:
-[source,bash]
-----
-brew install --cask nikitabobko/tap/aerospace@0.12.0
-----
+The upstream AeroSpace package remains available separately as `brew install --cask nikitabobko/tap/aerospace`.
 
 [#manual-installation]
 === Manual installation
 
-. Download the latest AirSpace zip from https://github.com/ShermanTsang/AirSpace/releases[AirSpace releases]
-. Unpack zip
-. Put unpacked `AirSpace-v$VERSION/AirSpace.app` to `/Applications`
-. Put unpacked `AirSpace-v$VERSION/bin/airspace` anywhere to `$PATH`
-(The step is optional. It is only needed if you want to be able to interact with AirSpace from CLI)
-
-If you see this message
-
-----
-"AirSpace.app" can't be opened because Apple cannot check it for malicious software.
-----
-
-**Option 1** to resolve the problem
-
-```
-xattr -d com.apple.quarantine /Applications/AirSpace.app
-```
-
-**Option 2** to resolve the problem
-
-. navigate in Finder to `/Applications/AirSpace.app`
-. Right mouse click
-. Open (yes, it's that stupid)
+. Download the latest `AirSpace-v$VERSION.dmg` from https://github.com/ShermanTsang/AirSpace/releases[AirSpace releases], open it, and drag `AirSpace.app` to `/Applications`
+. To use the `airspace` CLI, download the `AirSpace-v$VERSION.zip`, unpack it, and put `AirSpace-v$VERSION/bin/airspace` anywhere in `$PATH` (optional)
+. Shell completions and manual pages are included in the zip under `shell-completion/` and `manpage/`
 
 [#configuring-airspace]
 == Configuring AirSpace

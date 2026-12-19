@@ -14,11 +14,22 @@ Because AirSpace has its own application identifier, macOS treats it as a separa
 
 Only one tiling window manager should manage windows at a time. Quit AeroSpace before starting AirSpace (and vice versa); both running at once means both apps rearrange the same windows. AirSpace detects a running AeroSpace at startup and shows a warning instead of silently fighting over your windows.
 
+## Installation
+
+Homebrew:
+
+```sh
+brew trust shermantsang/tap
+brew install --cask shermantsang/tap/airspace
+```
+
+Alternatively, download the latest `AirSpace-v<version>.dmg` from [Releases](https://github.com/ShermanTsang/AirSpace/releases) and drag `AirSpace.app` to `/Applications`. Use the ZIP if you also need the `airspace` CLI, shell completions, or manual pages.
+
 ## Releases
 
-Each `v`-prefixed version tag, such as `v1.2.3` or `v1.2.3-rc.1`, builds and publishes a GitHub Release. The ZIP contains a universal application and CLI for both Apple Silicon and Intel Macs, plus shell completions, manual pages, and licenses. A SHA-256 checksum is published alongside it. Tags with a prerelease suffix are marked as prereleases.
+Each `v`-prefixed version tag, such as `v1.2.3` or `v1.2.3-rc.1`, builds and publishes a GitHub Release. The DMG provides `AirSpace.app` and an `Applications` shortcut for drag-to-Applications installation. The ZIP contains a universal application and CLI for both Apple Silicon and Intel Macs, plus shell completions, manual pages, and licenses. SHA-256 checksums are published for both the DMG and the ZIP. Tags with a prerelease suffix are marked as prereleases. Stable tags also update the [`ShermanTsang/homebrew-tap`](https://github.com/ShermanTsang/homebrew-tap) cask.
 
-When the repository secrets below are configured, tag releases are signed with a Developer ID Application certificate and notarized by Apple. The application is stapled, so it opens without a Gatekeeper warning. Manual workflow runs build an ad-hoc signed artifact for verification and never publish.
+When the repository secrets below are configured, tag releases are signed with a Developer ID Application certificate and notarized by Apple. The DMG and application are notarized and stapled, so they open without a Gatekeeper warning. Manual workflow runs build an ad-hoc signed artifact for verification and never publish.
 
 ### Signing and notarization secrets
 
@@ -33,6 +44,7 @@ Add these repository secrets in Settings → Secrets and variables → Actions:
 | `APPLE_ID` | Apple ID of the developer account |
 | `APPLE_APP_SPECIFIC_PASSWORD` | App-specific password created at [appleid.apple.com](https://appleid.apple.com) |
 | `APPLE_TEAM_ID` | Team ID from the developer account's Membership page |
+| `HOMEBREW_TAP_DEPLOY_KEY` | SSH private key whose public key is a write-enabled deploy key on `ShermanTsang/homebrew-tap` |
 
 To export the certificate, open Keychain Access, select the `Developer ID Application: ...` certificate together with its private key, choose Export, and save a `.p12`. Then:
 

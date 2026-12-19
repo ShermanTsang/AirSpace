@@ -105,6 +105,25 @@ if $notarize; then
     cd -
 fi
 
+############
+### DMG ####
+############
+
+dmg_path=".release/AirSpace-v$build_version.dmg"
+./script/build-dmg.sh \
+    --build-version "$build_version" \
+    --app ".release/AirSpace-v$build_version/AirSpace.app" \
+    --output "$dmg_path" \
+    --codesign-identity "$codesign_identity"
+
+if $notarize; then
+    dmg_notarize_args=(--dmg "$dmg_path")
+    if [[ -n "$notarytool_profile" ]]; then
+        dmg_notarize_args+=(--keychain-profile "$notarytool_profile")
+    fi
+    ./script/notarize-release.sh "${dmg_notarize_args[@]}"
+fi
+
 #################
 ### Brew Cask ###
 #################
@@ -119,4 +138,4 @@ done
 ### Done ###
 ############
 echo
-echo "$PWD"/.release/*.zip
+echo "$PWD"/.release/*.zip "$PWD"/.release/*.dmg

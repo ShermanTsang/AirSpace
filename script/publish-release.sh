@@ -36,7 +36,7 @@ git tag -a "v$build_version" -m "v$build_version" && git push git@github.com:She
 link="https://github.com/ShermanTsang/AirSpace/releases/new?tag=v$build_version"
 open "$link" || { echo "$link"; exit 1; }
 sleep 1
-open -R "./.release/AeroSpace-v$build_version.zip"
+open -R "./.release/AirSpace-v$build_version.zip"
 
 echo "Please upload .zip to GitHub release and hit Enter"
 read -r
