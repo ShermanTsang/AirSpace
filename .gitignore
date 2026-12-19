@@ -9,6 +9,7 @@
 
 /Gemfile.lock
 /xcode/.xcode-build
+/xcode/.xcode-build-test
 
 # XCode User settings
 xcuserdata/
