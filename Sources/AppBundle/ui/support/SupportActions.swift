@@ -67,9 +67,9 @@ public enum SupportActions {
         if let version = response.version?.nilIfBlank {
             lines.append(L("Version %@ is available.", version))
         }
-        if let note = response.releaseNote?.nilIfBlank {
+        if let note = ReleaseNotes.changelog(for: response)?.nilIfBlank {
             lines.append("")
-            lines.append(String(note.prefix(1200)))
+            lines.append(String(note.prefix(1800)))
         }
         alert.informativeText = lines.joined(separator: "\n")
 

@@ -26,7 +26,7 @@ The gateway serialises portal responses in snake_case. `WalnutClient` uses `JSON
 
 ## Update check
 
-The client sends its current integer version code and checks the stable channel. When an update is available, it opens the preferred HTTPS download for the current Mac architecture. GitHub releases appear in the portal after the release source is configured and the signed manifest has been verified. See [release.md](./release.md#walnut-release-configuration).
+The client sends its current integer version code and checks the stable channel. When an update is available, it shows the release notes (across all newer versions when several are returned) and opens the preferred HTTPS download for the current Mac architecture: the Walnut R2 mirror when a ready mirror exists, otherwise the GitHub direct link. A separate **Download Directly from GitHub** button is offered whenever the preferred link is not GitHub itself. GitHub releases appear in the portal after the release source is configured and the signed manifest has been verified. See [release.md](./release.md#walnut-release-configuration) and [release notes](./release.md#release-notes-and-changelog).
 
 ## UI
 

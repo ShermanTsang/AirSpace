@@ -59,6 +59,12 @@ With the signing key ID and secret configured, the publish job signs the finaliz
 
 Set the GitHub Actions repository variable `AIRSPACE_GH_PROXY_BASE_URL` to a trusted HTTPS gh-proxy base URL that accepts `<base>/https://github.com/...`. The build embeds it before code signing. The app uses it only for official AirSpace GitHub Release ZIPs. The update dialog keeps a separate **Download Directly from GitHub** button. If the variable is unset, downloads use the URLs supplied by Walnut without client-side rewriting. Validate the real ZIP and its published SHA-256 through both URLs before enabling a proxy for production.
 
+### Release notes and changelog
+
+The publish job generates the GitHub Release body from conventional commit subjects between the previous `v*` tag and the new tag using [`script/generate-release-notes.py`](../script/generate-release-notes.py). Commits are grouped under `Features`, `Improvements`, `Fixes`, `Maintenance` and `Other Changes` level-2 headings, followed by a compare link. The headings are intentionally stable so the Walnut portal can merge sections across versions and show a consistent changelog.
+
+The GitHub Release body is the source for the download page changelog and the in-app update dialog: the portal syncs it into `app_release.release_note`, where `/download` renders it (including links) and AirSpace's update check shows it, plus the release's download links (R2 mirror when ready, GitHub direct). Editing an existing release body on GitHub is picked up by the next portal sync; no manual database edit is needed.
+
 ## Prerequisites
 
 ### Apple Developer account
@@ -207,9 +213,11 @@ Build job (`macos-26`, arm64):
 Publish job (`ubuntu-latest`, tag pushes only):
 
 1. Downloads the `AirSpace-v<version>-universal` artifact.
-2. Creates a **draft** GitHub Release with generated notes.
-3. Uploads the ZIP and checksum.
-4. Un-drafts the release.
+2. Signs the Walnut release manifest with the ZIP metadata.
+3. Generates the release notes from the commits since the previous tag.
+4. Creates a **draft** GitHub Release with those notes.
+5. Uploads the ZIP, checksum, manifest and signature.
+6. Un-drafts the release.
 
 An existing release is never overwritten. The draft-then-publish order means a failed upload leaves a draft that can be inspected instead of a half-published release.
 

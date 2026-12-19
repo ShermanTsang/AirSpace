@@ -160,6 +160,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/download-artifact@v4.3.0
         with:
           pattern: AirSpace-*-universal
@@ -183,6 +184,10 @@ jobs:
           RELEASE_MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
           RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
         run: python3 -I ../script/sign-release-manifest.py
+      - name: Generate release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 -I script/generate-release-notes.py --tag "$TAG" --output release-assets/release-notes.md
       - name: Create release
         working-directory: release-assets
         env:
@@ -192,7 +197,7 @@ jobs:
           MANIFEST_KEY_ID: ${{ vars.RELEASE_MANIFEST_KEY_ID }}
         run: |
           set -euo pipefail
-          args=(--verify-tag --draft --title "$TAG" --generate-notes)
+          args=(--verify-tag --draft --title "$TAG" --notes-file release-notes.md)
           if [[ "$TAG" == *-* ]]; then args+=(--prerelease); fi
           assets=("AirSpace-${TAG}.zip" "AirSpace-${TAG}.zip.sha256" manifest.json manifest.json.sig)
           # An existing release is never overwritten. A failed upload leaves a draft

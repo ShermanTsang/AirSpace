@@ -236,6 +236,7 @@ extension WalnutClient {
         public let releaseNote: String?
         public let forceUpdate: Bool?
         public let artifacts: [ReleaseArtifact]?
+        public let releases: [ReleaseVersion]?
 
         public var isAvailable: Bool { available ?? false }
 
@@ -268,6 +269,35 @@ extension WalnutClient {
                 ?? usable.first { $0.hasUnspecifiedPlatform && $0.isUniversal }
                 ?? usable.first { $0.hasUnspecifiedPlatform && $0.hasUnspecifiedArch }
         }
+    }
+
+    /// One published version in a cross-version update check.
+    public struct ReleaseVersion: Decodable, Sendable {
+        public let title: String?
+        public let version: String?
+        public let releaseNote: String?
+        public let sections: [ReleaseNoteSection]?
+
+        /// Prefers the raw GitHub note; falls back to the note sections.
+        var displayNote: String? {
+            if let note = releaseNote?.nilIfBlank { return note }
+            let parts = (sections ?? []).compactMap { section -> String? in
+                let title = section.githubTitle?.nilIfBlank
+                let content = section.content?.nilIfBlank
+                switch (title, content) {
+                    case let (title?, content?): return "\(title)\n\(content)"
+                    case let (title?, nil): return title
+                    case let (nil, content?): return content
+                    case (nil, nil): return nil
+                }
+            }
+            return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+        }
+    }
+
+    public struct ReleaseNoteSection: Decodable, Sendable {
+        public let githubTitle: String?
+        public let content: String?
     }
 
     public struct ReleaseArtifact: Decodable, Sendable {
