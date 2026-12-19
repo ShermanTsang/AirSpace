@@ -376,7 +376,7 @@ private struct WindowNavigatorStatusView: View {
                 .fixedSize()
                 .background(NavigatorPillFrameReader())
             if navigator.isExpanded {
-                actionsPanel
+                unsafe actionsPanel
                     .transition(.opacity)
             }
         }
