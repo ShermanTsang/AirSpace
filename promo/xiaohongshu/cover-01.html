@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AirSpace — 小红书封面</title>
+<style>
+  :root {
+    --blue: #0260CC;
+    --blue-deep: #0A46A0;
+    --ink: #0B1B33;
+    --muted: #4E6285;
+    --orange: #F8B048;
+    --line: #D6E4F9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1440px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: -apple-system, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(172deg, #FAFCFF 0%, #F2F7FE 46%, #E9F1FC 100%);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- background ---------- */
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(2, 96, 204, .055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(2, 96, 204, .055) 1px, transparent 1px);
+    background-size: 54px 54px;
+    -webkit-mask-image: radial-gradient(ellipse 95% 78% at 50% 34%, rgba(0,0,0,.9) 12%, transparent 80%);
+    mask-image: radial-gradient(ellipse 95% 78% at 50% 34%, rgba(0,0,0,.9) 12%, transparent 80%);
+  }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+  .glow.g1 { width: 760px; height: 760px; right: -260px; top: -320px; background: rgba(64, 134, 255, .20); }
+  .glow.g2 { width: 640px; height: 640px; left: -280px; top: 440px; background: rgba(132, 180, 255, .22); }
+  .glow.g3 { width: 900px; height: 560px; left: 120px; bottom: -300px; background: rgba(2, 96, 204, .10); }
+
+  /* logo dashed crosshair hint, echoing the app icon */
+  .crosshair { position: absolute; pointer-events: none; opacity: .55; }
+  .crosshair.v { width: 0; border-left: 2px dashed rgba(248, 176, 72, .38); }
+  .crosshair.h { height: 0; border-top: 2px dashed rgba(248, 176, 72, .38); }
+
+  main { position: relative; width: 100%; height: 100%; padding: 62px 64px 54px; display: flex; flex-direction: column; }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; height: 76px; flex: none; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 76px; height: 76px; display: block; filter: drop-shadow(0 10px 18px rgba(14, 40, 84, .22)); }
+  .brand-text { display: flex; flex-direction: column; justify-content: center; }
+  .brand-name { font-size: 44px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.04; color: var(--ink); }
+  .brand-sub { font-size: 20px; font-weight: 500; color: #5B6E8E; margin-top: 5px; letter-spacing: .3px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 50px; padding: 0 22px; border-radius: 999px;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(2, 96, 204, .16);
+    box-shadow: 0 8px 22px -10px rgba(10, 50, 110, .16);
+    font-size: 22px; font-weight: 600; color: #22406E; letter-spacing: .4px;
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(248,176,72,.20); }
+
+  /* ---------- hero copy ---------- */
+  .hero { margin-top: 64px; flex: none; }
+  h1 {
+    font-size: 112px;
+    line-height: 1.13;
+    font-weight: 600;
+    letter-spacing: -1.6px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  h1 .latin { font-family: "SF Pro Display", -apple-system, "PingFang SC", sans-serif; font-weight: 700; letter-spacing: -2.4px; }
+  h1 .accent { position: relative; display: inline-block; color: var(--blue); }
+  h1 .accent svg { position: absolute; left: -4px; bottom: -14px; width: calc(100% + 12px); height: 22px; overflow: visible; }
+  .sub {
+    margin-top: 30px;
+    font-size: 34px; line-height: 1.4; font-weight: 500; color: var(--muted);
+    letter-spacing: .2px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .sub .sep { width: 6px; height: 6px; border-radius: 50%; background: rgba(2, 96, 204, .38); display: inline-block; }
+
+  /* ---------- screenshot ---------- */
+  .shot-wrap { position: relative; width: 848px; margin: 30px auto 0; flex: none; }
+  .shot-card {
+    position: relative; width: 100%; height: 656px; overflow: hidden;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(2, 96, 204, .14),
+      0 2px 4px rgba(10, 40, 90, .05),
+      0 18px 36px -14px rgba(10, 42, 96, .22),
+      0 46px 90px -34px rgba(10, 42, 96, .34);
+  }
+  .shot-card img { display: block; width: 100%; height: auto; }
+
+  /* floating navigator capsule (recreated from the app UI) */
+  .navigator {
+    position: absolute; right: -26px; top: 42px;
+    display: flex; align-items: center; gap: 16px;
+    padding: 15px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid rgba(2, 96, 204, .18);
+    box-shadow: 0 2px 4px rgba(10,40,90,.06), 0 14px 30px -10px rgba(10, 42, 96, .26), 0 30px 60px -22px rgba(10, 42, 96, .30);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .nav-ico { display: flex; align-items: center; justify-content: center; height: 40px; }
+  .nav-ico.tiling { width: 44px; gap: 4px; }
+  .nav-ico.tiling i { display: block; width: 11px; height: 24px; border-radius: 3px; background: var(--blue); }
+  .nav-ico.tiling i + i { background: #7FB0F5; }
+  .nav-ico.accordion {
+    width: 62px; height: 44px; border-radius: 12px; background: #EAF1FB;
+  }
+  .nav-ico.accordion i { display: block; width: 26px; height: 17px; border-radius: 5px; background: #3E4A5E; }
+  .nav-ico.dot { width: 26px; }
+  .nav-ico.dot i { display: block; width: 16px; height: 16px; border-radius: 50%; background: #CBDCF5; }
+
+  /* ---------- feature chips ---------- */
+  .chips { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 34px; flex: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    height: 62px; padding: 0 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .86);
+    border: 1px solid rgba(2, 96, 204, .14);
+    box-shadow: 0 2px 4px rgba(10,40,90,.04), 0 12px 24px -12px rgba(10, 42, 96, .16);
+    font-size: 25px; font-weight: 600; color: #16335E; letter-spacing: .2px; white-space: nowrap;
+  }
+  .chip svg { width: 26px; height: 26px; flex: none; }
+
+  /* ---------- footer ---------- */
+  footer {
+    margin-top: auto; flex: none;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 23px; font-weight: 500; color: #5C6F90;
+  }
+  footer .repo { display: inline-flex; align-items: center; gap: 10px; color: #1F4480; font-weight: 600; font-family: "SF Pro Text", -apple-system, "PingFang SC", sans-serif; letter-spacing: .1px; }
+  footer .repo svg { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+
+  <main>
+    <header>
+      <div class="brand">
+        <img src="assets/app-icon.png" alt="AirSpace">
+        <div class="brand-text">
+          <div class="brand-name">AirSpace</div>
+          <div class="brand-sub">macOS 平铺窗口管理器</div>
+        </div>
+      </div>
+      <div class="badge"><span class="dot"></span>开源 · MIT · macOS 13+</div>
+    </header>
+
+    <section class="hero">
+      <h1>给 <span class="latin">AeroSpace</span><br>做了一套<span class="accent">图形界面<svg viewBox="0 0 460 24" preserveAspectRatio="none"><path d="M6 16 C 118 8, 312 5, 454 12" fill="none" stroke="#F8B048" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
+      <div class="sub">兼容 AeroSpace 配置<span class="sep"></span>设置即点即改</div>
+    </section>
+
+    <section class="shot-wrap">
+      <div class="shot-card">
+        <img src="../../portal/images/settings-layout.png" alt="AirSpace 设置">
+      </div>
+      <div class="navigator">
+        <span class="nav-ico tiling"><i></i><i></i></span>
+        <span class="nav-ico accordion"><i></i></span>
+        <span class="nav-ico dot"><i></i></span>
+      </div>
+    </section>
+
+    <div class="chips">
+      <div class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0260CC" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="7" cy="17" r="2.2"/></svg>
+        可视化设置
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0260CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M9 10v4M12 10v4"/></svg>
+        悬浮导航器
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0260CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+        菜单栏空间网格
+      </div>
+      <div class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0260CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.5"/><path d="M8.5 20.5h7M12 16.5v4"/><path d="M8 8.5a4 4 0 0 1 6.6-1.2"/><path d="M14.8 5.2v2.4h-2.4"/></svg>
+        显示器重连恢复
+      </div>
+    </div>
+
+    <footer>
+      <span>AirSpace · 源自 AeroSpace</span>
+      <span class="repo">
+        <svg viewBox="0 0 24 24" fill="#1F4480"><path d="M12 .8A11.2 11.2 0 0 0 8.46 22.62c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.1-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.6 1.54.22 2.68.1 2.96.72.78 1.15 1.78 1.15 3 0 4.31-2.63 5.26-5.13 5.53.4.35.76 1.03.76 2.07v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+        github.com/ShermanTsang/AirSpace
+      </span>
+    </footer>
+  </main>
+</body>
+</html>
