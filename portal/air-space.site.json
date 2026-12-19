@@ -1,27 +1,298 @@
 {
-  "subject": { "facadeCode": "air-space", "facadeType": "app", "appCode": "air-space", "domains": ["air-space.ichaseu.com"] },
-  "brand": { "mainColor": "#0260cc", "design": "air-space", "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }] },
+  "subject": {
+    "facadeCode": "air-space",
+    "facadeType": "app",
+    "appCode": "air-space",
+    "domains": ["air-space.ichaseu.com"]
+  },
+  "brand": {
+    "mainColor": "#0260cc",
+    "design": "air-space",
+    "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }]
+  },
   "locales": {
-    "zh-CN": { "name": "air-space", "description": "受 i3 启发的 macOS 平铺窗口管理器，让工作空间井然有序。" },
-    "en": { "name": "air-space", "description": "An i3-inspired tiling window manager for macOS, made for organized workspaces." }
+    "zh-CN": {
+      "name": "air-space",
+      "description": "源自 AeroSpace 的 macOS 平铺窗口管理器：保留 i3 式平铺与兼容配置，新增可视化设置界面与窗口导航器。",
+      "logos": { "icon": "images/air-space/app-icon.png" }
+    },
+    "en": {
+      "name": "air-space",
+      "description": "An i3-inspired macOS tiling window manager based on AeroSpace, with a visual settings GUI and a window navigator.",
+      "logos": { "icon": "images/air-space/app-icon.png" }
+    }
   },
   "appProfile": {
-    "zh-CN": { "appName": "air-space", "description": "受 i3 启发的 macOS 平铺窗口管理器。", "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }] },
-    "en": { "appName": "air-space", "description": "An i3-inspired tiling window manager for macOS.", "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }] }
+    "zh-CN": {
+      "appName": "AirSpace",
+      "description": "源自 AeroSpace 的 macOS 平铺窗口管理器，保留键盘驱动与兼容配置，并新增可视化设置界面。",
+      "logo": "images/air-space/app-icon.png",
+      "cover": "images/air-space/hero-tiling.png",
+      "previewImages": [
+        "images/air-space/settings-general.png",
+        "images/air-space/settings-layout.png",
+        "images/air-space/settings-gaps.png"
+      ],
+      "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }],
+      "techStack": ["Swift", "SwiftUI", "AppKit"]
+    },
+    "en": {
+      "appName": "AirSpace",
+      "description": "An i3-inspired macOS tiling window manager based on AeroSpace, retaining keyboard-driven workflows and config compatibility while adding a visual settings GUI.",
+      "logo": "images/air-space/app-icon.png",
+      "cover": "images/air-space/hero-tiling.png",
+      "previewImages": [
+        "images/air-space/settings-general.png",
+        "images/air-space/settings-layout.png",
+        "images/air-space/settings-gaps.png"
+      ],
+      "urls": [{ "key": "github", "url": "https://github.com/ShermanTsang/AirSpace", "text": "GitHub" }],
+      "techStack": ["Swift", "SwiftUI", "AppKit"]
+    }
   },
   "slides": [
     {
-      "key": "air-space-workspaces", "name": "让窗口各就各位", "navName": "工作空间", "subName": "Workspaces", "textItems": ["用工作空间组织窗口，在不同任务之间保持清晰。"],
-      "items": [ { "key": "tiling", "name": "平铺布局", "description": "自动排列窗口，充分利用屏幕空间。", "textItems": [] }, { "key": "keyboard", "name": "键盘操作", "description": "通过快捷键聚焦、移动和管理窗口。", "textItems": [] }, { "key": "displays", "name": "多显示器", "description": "在显示器之间组织和切换工作空间。", "textItems": [] } ],
-      "en": { "name": "A place for every window", "navName": "Workspaces", "subName": "Workspaces", "textItems": ["Organize windows into workspaces and move between tasks with clarity."], "items": [ { "key": "tiling", "name": "Tiling layouts", "description": "Arrange windows automatically and make use of your screen.", "textItems": [] }, { "key": "keyboard", "name": "Keyboard driven", "description": "Focus, move, and manage windows with shortcuts.", "textItems": [] }, { "key": "displays", "name": "Multiple displays", "description": "Organize and switch workspaces across displays.", "textItems": [] } ] }
+      "key": "air-space-workspaces",
+      "name": "让窗口各就各位",
+      "navName": "工作空间",
+      "subName": "Workspaces",
+      "textItems": [
+        "用工作空间组织窗口：每个空间专注于一件事，切换空间就像切换桌面一样自然。",
+        "平铺、手风琴与半自动布局，由 AirSpace 自动整理窗口",
+        "可锁定工作空间，避免误操作打乱布局",
+        "支持跨显示器与物理显示器的空间记忆"
+      ],
+      "items": [
+        {
+          "key": "tiling",
+          "name": "平铺布局",
+          "subName": "TILING",
+          "description": "自动排列窗口，充分利用屏幕空间；支持平铺与手风琴两种根布局，以及嵌套容器规范化。",
+          "image": "images/air-space/hero-tiling.png",
+          "textItems": []
+        },
+        {
+          "key": "keyboard",
+          "name": "键盘操作",
+          "subName": "KEYBOARD",
+          "description": "通过快捷键聚焦、移动、缩放窗口，可自定义按键映射与命令；兼容 AeroSpace 的配置与命令。",
+          "image": "images/air-space/illustration-keyboard.png",
+          "textItems": []
+        },
+        {
+          "key": "displays",
+          "name": "多显示器",
+          "subName": "DISPLAYS",
+          "description": "按显示器分组管理空间，记住每个显示器的独立布局；显示器重连时恢复空间与可见选择。",
+          "image": "images/air-space/illustration-displays.png",
+          "textItems": []
+        }
+      ],
+      "en": {
+        "name": "A place for every window",
+        "navName": "Workspaces",
+        "subName": "Workspaces",
+        "textItems": [
+          "Organize windows into workspaces: each space stays focused on one task, and switching feels as natural as switching desks.",
+          "Tiles, accordion and smart layouts keep windows arranged automatically",
+          "Lock a workspace so accidental drops cannot disturb its layout",
+          "Remember layouts across monitors and physical displays"
+        ],
+        "items": [
+          {
+            "key": "tiling",
+            "name": "Tiling layouts",
+            "description": "Arrange windows automatically and make the most of your screen, with tiles or accordion root layouts and normalized nested containers.",
+            "textItems": []
+          },
+          {
+            "key": "keyboard",
+            "name": "Keyboard driven",
+            "description": "Focus, move and resize windows from the keyboard, with custom key mappings and commands compatible with AeroSpace.",
+            "textItems": []
+          },
+          {
+            "key": "displays",
+            "name": "Multiple displays",
+            "description": "Group spaces by display, remember per-display layouts, and restore spaces and visible selection when a display reconnects.",
+            "textItems": []
+          }
+        ]
+      }
     },
     {
-      "key": "air-space-setup", "name": "按自己的方式工作", "navName": "配置", "subName": "Make it yours", "textItems": ["使用图形设置编辑器调整配置，也可以使用兼容 AeroSpace 的配置文件。", "macOS 13 或更高版本", "菜单栏中查看和管理工作空间"],
-      "en": { "name": "Make it yours", "navName": "Configuration", "subName": "Your workflow", "textItems": ["Adjust settings with the graphical editor or use an AeroSpace-compatible configuration file.", "macOS 13 or later", "View and manage workspaces from the menu bar"] }
+      "key": "air-space-gui",
+      "name": "可视化 GUI，不用手写配置",
+      "navName": "图形界面",
+      "subName": "Built-in Settings & Controls",
+      "textItems": [
+        "AirSpace 在 AeroSpace 的命令行与配置文件之上，新增了完整的可视化界面：设置编辑器、菜单栏空间菜单与悬浮窗口导航器。",
+        "六类设置页面：通用、布局、间距、应用、规则与自动化、高级",
+        "修改即时写回并热重载 AeroSpace 兼容配置，不破坏其他配置项",
+        "菜单栏空间网格：查看窗口、拖拽应用图标移动窗口、锁定空间",
+        "悬浮窗口导航器：一键切换空间与平铺 / 手风琴布局",
+        "内置帮助支持、公告、协议与检查更新"
+      ],
+      "en": {
+        "name": "A visual GUI — no config editing required",
+        "navName": "GUI",
+        "subName": "Settings, menu bar & navigator",
+        "textItems": [
+          "On top of AeroSpace's command-line workflow and config file, AirSpace adds a complete visual interface: a settings editor, a menu bar workspace menu and a floating window navigator.",
+          "Six settings pages: General, Layout, Gaps, Applications, Rules & Automation and Advanced",
+          "Edits are written back and hot-reloaded into the AeroSpace-compatible config, leaving other keys untouched",
+          "Menu bar space grid: see windows, drag app icons to move windows, lock spaces",
+          "Floating window navigator capsule: switch spaces and tile / accordion layouts in one click",
+          "Built-in help & support, announcements, agreements and update checks"
+        ]
+      }
     },
     {
-      "key": "air-space-open-source", "name": "开放与透明", "navName": "开源", "subName": "Open source", "textItems": ["air-space 基于 AeroSpace 开发，源代码与项目资料可在 GitHub 查看。"],
-      "en": { "name": "Open by design", "navName": "Open source", "subName": "Open source", "textItems": ["Built on AeroSpace, air-space shares its source code and project information on GitHub."] }
+      "key": "air-space-lineage",
+      "name": "从 AeroSpace 出发，更好用",
+      "navName": "特性",
+      "subName": "Derived from AeroSpace",
+      "textItems": [
+        "AirSpace 来源于开源的 AeroSpace：保留 i3 式平铺、键盘驱动和 AeroSpace 兼容配置，并在此基础上围绕日常使用做了一系列优化，同时补上了可视化 GUI。",
+        "同一份 aerospace.toml 可在 AirSpace 与 AeroSpace 之间共享，原有命令和快捷键继续有效",
+        "在 AeroSpace 之上优化：显示器重连后恢复空间与可见选择，拖动窗口时按指针所在显示器稳定布局",
+        "工作空间锁定、菜单栏空间菜单中的拖拽移动与快速放置目标",
+        "新增可视化 GUI：图形设置编辑器、悬浮窗口导航器与菜单栏空间管理"
+      ],
+      "items": [
+        {
+          "key": "lineage-origin",
+          "name": "源自 AeroSpace",
+          "subName": "LINEAGE",
+          "description": "基于 MIT 开源的 AeroSpace 开发，保留 i3 式平铺、键盘驱动与 AeroSpace 兼容配置，同一份 aerospace.toml 可共享使用。",
+          "image": "images/air-space/illustration-workspaces.png",
+          "textItems": []
+        },
+        {
+          "key": "lineage-optimized",
+          "name": "在 AeroSpace 之上优化",
+          "subName": "OPTIMIZED",
+          "description": "显示器重连时恢复空间与可见选择，拖动窗口落在指针所在显示器；新增窗口导航器胶囊、工作空间锁定与拖拽落点反馈。",
+          "image": "images/air-space/illustration-displays.png",
+          "textItems": []
+        },
+        {
+          "key": "lineage-gui",
+          "name": "新增可视化 GUI",
+          "subName": "GUI",
+          "description": "图形设置编辑器覆盖通用、布局、间距、应用、规则与自动化、高级；更改实时写入并热重载，菜单栏与悬浮导航器让空间切换更直观。",
+          "image": "images/air-space/settings-general.png",
+          "textItems": []
+        }
+      ],
+      "en": {
+        "name": "Built on AeroSpace, refined for daily use",
+        "navName": "Features",
+        "subName": "Derived from AeroSpace",
+        "textItems": [
+          "AirSpace is derived from the open-source AeroSpace project: it keeps i3-style tiling, keyboard-driven control and AeroSpace-compatible configuration, then refines the daily experience and adds a visual GUI.",
+          "The same aerospace.toml can be shared between AirSpace and AeroSpace; existing commands and shortcuts keep working",
+          "Optimized beyond AeroSpace: restore spaces and visible selection when displays reconnect, and settle dragged windows on the pointer's display",
+          "Workspace locks, drag-to-move in the menu bar space menu and quick drop targets",
+          "A new visual GUI: the graphical settings editor, floating window navigator and menu bar workspace control"
+        ],
+        "items": [
+          {
+            "key": "lineage-origin",
+            "name": "Derived from AeroSpace",
+            "description": "Built on the MIT-licensed AeroSpace project, keeping i3-style tiling, keyboard-driven workflows and AeroSpace-compatible configuration.",
+            "textItems": []
+          },
+          {
+            "key": "lineage-optimized",
+            "name": "Optimized beyond AeroSpace",
+            "description": "Restores spaces and visible selection when displays reconnect, settles dragged windows on the pointer's display, and adds a navigator capsule, workspace locks and drop feedback.",
+            "textItems": []
+          },
+          {
+            "key": "lineage-gui",
+            "name": "A new visual GUI",
+            "description": "The graphical settings editor covers General, Layout, Gaps, Applications, Rules & Automation and Advanced, with live config writes and hot reload; the menu bar and floating navigator make switching spaces intuitive.",
+            "textItems": []
+          }
+        ]
+      }
+    },
+    {
+      "key": "air-space-setup",
+      "name": "按自己的方式工作",
+      "navName": "配置",
+      "subName": "Configuration & compatibility",
+      "textItems": [
+        "使用图形设置编辑器调整常用选项，也可以直接编辑 AeroSpace 兼容的配置文件。",
+        "兼容 ~/.aerospace.toml 与 AeroSpace 配置键、环境变量和命令",
+        "启动时自动重载配置，支持自定义应用窗口规则与事件回调",
+        "macOS 13 或更高版本，Apple Silicon 与 Intel 通用二进制"
+      ],
+      "items": [
+        {
+          "key": "setup-layout",
+          "name": "布局与方向",
+          "subName": "SETTINGS",
+          "description": "平铺 / 手风琴根布局、自动方向选择、手风琴间距与嵌套容器规范化，都可以在图形界面中直接调整。",
+          "image": "images/air-space/settings-layout.png",
+          "textItems": []
+        },
+        {
+          "key": "setup-gaps",
+          "name": "间距与显示器",
+          "subName": "SETTINGS",
+          "description": "内部与外部间距支持一键预设和按显示器独立设置，修改时带有实时预览。",
+          "image": "images/air-space/settings-gaps.png",
+          "textItems": []
+        }
+      ],
+      "en": {
+        "name": "Make it yours",
+        "navName": "Configuration",
+        "subName": "Configuration & compatibility",
+        "textItems": [
+          "Tune common options in the graphical settings editor, or edit an AeroSpace-compatible config file directly.",
+          "Compatible with ~/.aerospace.toml, AeroSpace config keys, environment variables and commands",
+          "Auto-reloads config on startup, with custom app window rules and event callbacks",
+          "macOS 13 or later, with a universal binary for Apple Silicon and Intel"
+        ],
+        "items": [
+          {
+            "key": "setup-layout",
+            "name": "Layout & orientation",
+            "description": "Choose tiles or accordion root layouts, automatic orientation, accordion padding and container normalization right in the GUI.",
+            "textItems": []
+          },
+          {
+            "key": "setup-gaps",
+            "name": "Gaps & displays",
+            "description": "Inner and outer gaps support one-click presets and per-monitor values, with a live preview while you adjust them.",
+            "textItems": []
+          }
+        ]
+      }
+    },
+    {
+      "key": "air-space-open-source",
+      "name": "开放与透明",
+      "navName": "开源",
+      "subName": "Open source",
+      "textItems": [
+        "AirSpace 是独立的 MIT 开源项目，源自 AeroSpace 并持续公开开发，源代码、发布记录与问题反馈都在 GitHub。",
+        "Universal 通用二进制，兼容 macOS 13 及以上",
+        "官网下载支持 R2 加速与 GitHub 直链，校验和与签名清单随版本发布"
+      ],
+      "en": {
+        "name": "Open by design",
+        "navName": "Open source",
+        "subName": "Open source",
+        "textItems": [
+          "AirSpace is an independent MIT-licensed open-source project derived from AeroSpace, developed in the open with source, releases and issue tracking on GitHub.",
+          "Universal binary compatible with macOS 13 and later",
+          "Downloads are served from an R2-accelerated mirror and direct GitHub links, with checksums and signed manifests published with every release"
+        ]
+      }
     }
   ]
 }
