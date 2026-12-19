@@ -26,12 +26,14 @@ struct MoveWithMouseTest {
                 currentMouseManipulation = nil
             }
             try await workspace.layoutWorkspace()
-            #expect(window.setAxFrameCalls.isEmpty)
+            let callsWhileManipulated = unsafe window.setAxFrameCalls
+            #expect(callsWhileManipulated.isEmpty)
 
             currentlyManipulatedWithMouseWindowId = nil
             try await workspace.layoutWorkspace()
             // Without the dragged-window guard the layout would pull the window back to its workspace's monitor
-            #expect(window.setAxFrameCalls.map(\.topLeft) == [Point(x: 580, y: 300)])
+            let callsAfterRelease = unsafe window.setAxFrameCalls
+            #expect(callsAfterRelease.map(\.topLeft) == [Point(x: 580, y: 300)])
         }
     }
 
@@ -64,7 +66,7 @@ struct MoveWithMouseTest {
 
     @Test func settlingTilingWindowFollowsThePointerAcrossMonitors() async throws {
         defer { gcMonitors() }
-        try await $hasSecondaryMonitorForTests.withValue(true) { @MainActor in
+        try $hasSecondaryMonitorForTests.withValue(true) { @MainActor in
             gcMonitors()
             let secondary = try #require(globalSortedMonitorInfos.last)
             let window = TestWindow.new(id: 4, parent: globalFocus.workspace.rootTilingContainer)

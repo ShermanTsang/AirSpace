@@ -46,7 +46,7 @@ final class TestWindow: Window, CustomStringConvertible {
     override func isMacosFullscreen(_ cm: CancellationMode) async throws -> Bool { isMacosFullscreenForTest }
 
     nonisolated override func setAxFrame(_ topLeft: Point?, _ size: CGSize?) {
-        setAxFrameCalls.append((topLeft, size))
+        unsafe setAxFrameCalls.append((topLeft, size))
     }
 }
 
